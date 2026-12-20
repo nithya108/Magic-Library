@@ -114,6 +114,13 @@
       <button id="restartCurseButton" class="text-button">↻ Restart Chamber 4</button>
     </section>
 
+    <section id="finalScreen" class="screen hidden">
+      <div class="game-heading"><button class="back-button" data-back>← Levels</button><div class="level-label">CHAMBER 05</div></div>
+      <div class="game-stats"><div><span class="stat-label">TRIAL</span><strong id="finalProgress">1 / 4</strong></div><div><span class="stat-label">TIME</span><strong id="finalTimer">00:00</strong></div><div><span class="stat-label">SCORE</span><strong id="finalPuzzleScore">250</strong></div></div>
+      <div class="puzzle-card"><div class="door-icon">🏆</div><p class="eyebrow">THE FINAL PASSAGE</p><h2 id="finalPuzzleTitle">The Librarian’s Last Test</h2><p id="finalPuzzleQuestion" class="clue-text">The final secret awaits.</p><div id="finalPuzzleChoices" class="curse-choices"></div><button id="finalHintButton" class="secondary-button hint-button">Reveal a hint</button><p id="finalHint" class="hint-text" aria-live="polite"></p><p id="finalFeedback" class="feedback" aria-live="polite">Choose wisely, explorer.</p><button id="submitFinalButton" class="primary-button check-button">Submit Answer</button></div>
+      <button id="restartFinalButton" class="text-button">↻ Restart Chamber 5</button>
+    </section>
+
     <section id="winScreen" class="screen win-screen hidden">
       <div class="win-symbol">✧</div>
       <p class="eyebrow">PASSAGE UNLOCKED</p>
