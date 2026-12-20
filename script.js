@@ -10,8 +10,22 @@ const levelInfo = [
   { name: 'The Final Passage', detail: 'Face the ultimate library puzzle', unlocked: false }
 ];
 
+const bookTypes = [
+  { name: 'MOON', symbol: '☾', id: 'moon' },
+  { name: 'STAR', symbol: '✦', id: 'star' },
+  { name: 'SUN', symbol: '☼', id: 'sun' }
+];
+
 const $ = (id) => document.getElementById(id);
 let unlockedLevel = 1;
+let currentBooks = [];
+let selectedIndex = null;
+let moves = 0;
+let seconds = 0;
+let timerInterval = null;
+let completedScore = 100;
+let gameFinished = false;
+
 function showScreen(screenId) {
   screens.forEach((id) => $(id).classList.toggle('hidden', id !== screenId));
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -23,6 +37,18 @@ function stopTimer() {
     timerInterval = null;
   }
 }
+
+function getScore() {
+  // Start at 100. Extra swaps and elapsed time gently reduce the score.
+  return Math.max(10, 100 - Math.max(0, moves - 2) * 5 - Math.floor(seconds / 15) * 2);
+}
+
+function updateStats() {
+  $('moves').textContent = moves;
+  $('timer').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  $('score').textContent = getScore();
+}
+
 function renderLevels() {
   $('levelList').innerHTML = '';
   levelInfo.forEach((level, index) => {
@@ -49,15 +75,89 @@ function renderLevels() {
     $('levelList').appendChild(card);
   });
 }
+
+function startLevel(level) {
+  if (level === 2) { startRiddleLevel(); return; }
+  if (level === 3) { startSymbolLevel(); return; }
+  if (level === 4) { startCurseLevel(); return; }
+  if (level === 5) { startFinalLevel(); return; }
+  if (level !== 1) { alert('This chamber is coming soon!'); return; }
+
+  stopTimer();
+  moves = 0;
+  seconds = 0;
+  selectedIndex = null;
+  gameFinished = false;
+  // Deliberately shuffled starting order; solve it with two swaps.
+  currentBooks = [bookTypes[2], bookTypes[0], bookTypes[1]];
+
+  $('levelLabel').textContent = 'CHAMBER 01';
+  $('feedback').textContent = 'Choose two books to swap their places.';
+  $('feedback').className = 'feedback';
+  $('checkButton').disabled = false;
+  updateStats();
+  renderBooks();
+  showScreen('gameScreen');
+
+  timerInterval = setInterval(() => {
+    if (!gameFinished) {
+      seconds += 1;
+      updateStats();
+    }
+  }, 1000);
+}
+
+function renderBooks() {
+  const shelf = $('bookSlots');
+  shelf.innerHTML = '';
+
+  currentBooks.forEach((book, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `book${selectedIndex === index ? ' selected' : ''}`;
+    button.setAttribute('aria-label', `${book.name} book, position ${index + 1}`);
+    button.setAttribute('aria-pressed', String(selectedIndex === index));
+    button.innerHTML = `<span class="symbol" aria-hidden="true">${book.symbol}</span><span class="book-name">${book.name}</span><span class="book-position">${index + 1}</span>`;
+    button.addEventListener('click', () => selectBook(index));
+    shelf.appendChild(button);
+  });
+}
+
+function selectBook(index) {
+  if (gameFinished) return;
+
+  if (selectedIndex === null) {
+    selectedIndex = index;
+    $('feedback').textContent = `${currentBooks[index].name} selected. Now choose another book.`;
+  } else if (selectedIndex === index) {
+    selectedIndex = null;
+    $('feedback').textContent = 'Selection cleared. Choose a book to swap.';
+  } else {
+    const firstName = currentBooks[selectedIndex].name;
+    const secondName = currentBooks[index].name;
+    [currentBooks[selectedIndex], currentBooks[index]] = [currentBooks[index], currentBooks[selectedIndex]];
+    selectedIndex = null;
+    moves += 1;
+    $('feedback').textContent = `${firstName} and ${secondName} swapped! Check your arrangement when ready.`;
+  }
+
+  $('feedback').className = 'feedback';
+  updateStats();
+  renderBooks();
+}
+
 function goToLevels() {
   stopTimer();
   renderLevels();
   showScreen('levelsScreen');
 }
+
+$('startButton').addEventListener('click', () => startLevel(1));
 $('levelsButton').addEventListener('click', () => {
   renderLevels();
   showScreen('levelsScreen');
 });
+$('restartButton').addEventListener('click', () => startLevel(1));
 $('nextButton').addEventListener('click', goToLevels);
 $('winLevelsButton').addEventListener('click', goToLevels);
 
