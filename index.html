@@ -39,6 +39,29 @@
       <div id="levelList" class="level-list"></div>
     </section>
 
+    <section id="gameScreen" class="screen hidden">
+      <div class="game-heading">
+        <button class="back-button" data-back>← Levels</button>
+        <div class="level-label" id="levelLabel">CHAMBER 01</div>
+      </div>
+      <div class="game-stats">
+        <div><span class="stat-label">MOVES</span><strong id="moves">0</strong></div>
+        <div><span class="stat-label">TIME</span><strong id="timer">00:00</strong></div>
+        <div><span class="stat-label">SCORE</span><strong id="score">100</strong></div>
+      </div>
+      <div class="puzzle-card">
+        <div class="door-icon">🗝️</div>
+        <p class="eyebrow">THE LIBRARIAN'S CLUE</p>
+        <h2>Put the stars in order</h2>
+        <p class="clue-text">“First comes the <b>Moon</b>, then the <b>Star</b>, and finally the <b>Sun</b>.”</p>
+        <p class="instruction">Tap two books to swap their places.</p>
+        <div id="bookSlots" class="book-slots" aria-label="Book arrangement"></div>
+        <div id="feedback" class="feedback" aria-live="polite">Choose two books to arrange the shelf.</div>
+        <button id="checkButton" class="primary-button check-button">Check Arrangement</button>
+      </div>
+      <button id="restartButton" class="text-button">↻ Restart this chamber</button>
+    </section>
+
     <section id="winScreen" class="screen win-screen hidden">
       <div class="win-symbol">✧</div>
       <p class="eyebrow">PASSAGE UNLOCKED</p>
