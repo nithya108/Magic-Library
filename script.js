@@ -58,6 +58,9 @@ $('levelsButton').addEventListener('click', () => {
   renderLevels();
   showScreen('levelsScreen');
 });
+$('nextButton').addEventListener('click', goToLevels);
+$('winLevelsButton').addEventListener('click', goToLevels);
+
 document.querySelectorAll('[data-back]').forEach((button) => {
   button.addEventListener('click', () => {
     if (!$('gameScreen').classList.contains('hidden')) {
