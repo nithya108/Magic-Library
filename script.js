@@ -146,6 +146,32 @@ function selectBook(index) {
   renderBooks();
 }
 
+function checkArrangement() {
+  if (gameFinished) return;
+
+  if (selectedIndex !== null) {
+    $('feedback').textContent = 'Choose a second book or tap the selected book again to cancel.';
+    $('feedback').className = 'feedback bad';
+    return;
+  }
+
+  const correct = currentBooks.every((book, index) => book.id === bookTypes[index].id);
+  if (correct) {
+    gameFinished = true;
+    stopTimer();
+    completedScore = getScore();
+    $('finalScore').textContent = completedScore;
+    $('feedback').textContent = 'Perfect! The Moon, Star and Sun are in the correct order.';
+    $('feedback').className = 'feedback good';
+    $('checkButton').disabled = true;
+    unlockedLevel = Math.max(unlockedLevel, 2);
+    showScreen('winScreen');
+  } else {
+    $('feedback').textContent = 'Not quite! Read the clue again: Moon → Star → Sun.';
+    $('feedback').className = 'feedback bad';
+  }
+}
+
 function goToLevels() {
   stopTimer();
   renderLevels();
@@ -157,6 +183,7 @@ $('levelsButton').addEventListener('click', () => {
   renderLevels();
   showScreen('levelsScreen');
 });
+$('checkButton').addEventListener('click', checkArrangement);
 $('restartButton').addEventListener('click', () => startLevel(1));
 $('nextButton').addEventListener('click', goToLevels);
 $('winLevelsButton').addEventListener('click', goToLevels);
