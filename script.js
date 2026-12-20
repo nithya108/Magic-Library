@@ -23,11 +23,41 @@ function stopTimer() {
     timerInterval = null;
   }
 }
+function renderLevels() {
+  $('levelList').innerHTML = '';
+  levelInfo.forEach((level, index) => {
+    const isUnlocked = index < unlockedLevel;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `level-card ${isUnlocked ? 'available' : 'locked'}`;
+    card.disabled = !isUnlocked;
+
+    const number = document.createElement('div');
+    number.className = 'level-number';
+    number.textContent = `CHAMBER 0${index + 1}`;
+    const name = document.createElement('div');
+    name.className = 'level-name';
+    name.textContent = level.name;
+    const detail = document.createElement('div');
+    detail.className = 'level-status';
+    detail.textContent = isUnlocked ? '✧ Unlocked — Play now' : '🔒 Locked — Complete the previous level';
+
+    card.append(number, name, detail);
+    if (isUnlocked) {
+      card.addEventListener('click', () => startLevel(index + 1));
+    }
+    $('levelList').appendChild(card);
+  });
+}
 function goToLevels() {
   stopTimer();
   renderLevels();
   showScreen('levelsScreen');
 }
+$('levelsButton').addEventListener('click', () => {
+  renderLevels();
+  showScreen('levelsScreen');
+});
 document.querySelectorAll('[data-back]').forEach((button) => {
   button.addEventListener('click', () => {
     if (!$('gameScreen').classList.contains('hidden')) {
@@ -37,3 +67,5 @@ document.querySelectorAll('[data-back]').forEach((button) => {
     }
   });
 });
+
+renderLevels();
