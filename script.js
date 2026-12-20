@@ -199,3 +199,96 @@ document.querySelectorAll('[data-back]').forEach((button) => {
 });
 
 renderLevels();
+
+
+// Chamber 2 — The Enchanted Riddles
+const riddles = [
+  { title: 'The Silent Witness', question: 'I have a face and two hands, but no arms or legs. What am I?', answers: ['A clock', 'A mirror', 'A book'], correct: 'A clock', hint: 'You look at me to know the time.' },
+  { title: 'The More I Dry', question: 'The more I dry, the wetter I become. What am I?', answers: ['A candle', 'A towel', 'The sun'], correct: 'A towel', hint: 'You often use me after a bath.' },
+  { title: 'The Magical Echo', question: 'I speak without a mouth and hear without ears. I have no body, but I come alive with a sound. What am I?', answers: ['An echo', 'A shadow', 'The wind'], correct: 'An echo', hint: 'You may hear me call back in a canyon.' }
+];
+let riddleIndex = 0;
+let riddleChoice = null;
+let riddleMoves = 0;
+let riddleSeconds = 0;
+let riddleHintUsed = false;
+let riddleTimerInterval = null;
+let riddleScoreValue = 150;
+
+function stopRiddleTimer() {
+  if (riddleTimerInterval !== null) { clearInterval(riddleTimerInterval); riddleTimerInterval = null; }
+}
+function updateRiddleStats() {
+  $('riddleProgress').textContent = `${riddleIndex + 1} / ${riddles.length}`;
+  $('riddleTimer').textContent = `${String(Math.floor(riddleSeconds / 60)).padStart(2, '0')}:${String(riddleSeconds % 60).padStart(2, '0')}`;
+  $('riddleScore').textContent = riddleScoreValue;
+}
+function startRiddleLevel() {
+  stopTimer(); stopRiddleTimer();
+  riddleIndex = 0; riddleChoice = null; riddleMoves = 0; riddleSeconds = 0; riddleHintUsed = false; riddleScoreValue = 150;
+  renderRiddle(); showScreen('riddleScreen');
+  riddleTimerInterval = setInterval(() => { riddleSeconds++; updateRiddleStats(); }, 1000);
+}
+function renderRiddle() {
+  const r = riddles[riddleIndex];
+  $('riddleTitle').textContent = r.title;
+  $('riddleQuestion').textContent = r.question;
+  $('riddleAnswers').innerHTML = '';
+  riddleChoice = null;
+  riddleHintUsed = false;
+  $('hintText').textContent = '';
+  $('hintButton').disabled = false;
+  $('riddleFeedback').textContent = 'Choose the answer you think is correct.';
+  $('riddleFeedback').className = 'feedback';
+  $('submitRiddleButton').disabled = false;
+  r.answers.forEach(answer => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'riddle-option'; b.textContent = answer;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      riddleChoice = answer;
+      document.querySelectorAll('.riddle-option').forEach(el => { el.classList.toggle('chosen', el === b); el.setAttribute('aria-pressed', String(el === b)); });
+    });
+    $('riddleAnswers').appendChild(b);
+  });
+  updateRiddleStats();
+}
+function revealRiddleHint() {
+  if (riddleHintUsed) return;
+  riddleHintUsed = true; riddleScoreValue = Math.max(30, riddleScoreValue - 10);
+  $('hintText').textContent = `Hint: ${riddles[riddleIndex].hint}`;
+  $('hintButton').disabled = true; updateRiddleStats();
+}
+function submitRiddleAnswer() {
+  if (!riddleChoice) {
+    $('riddleFeedback').textContent = 'Choose an answer first.';
+    $('riddleFeedback').className = 'feedback bad'; return;
+  }
+  riddleMoves++;
+  if (riddleChoice !== riddles[riddleIndex].correct) {
+    riddleScoreValue = Math.max(30, riddleScoreValue - 15);
+    $('riddleFeedback').textContent = 'Not quite. Try another answer!';
+    $('riddleFeedback').className = 'feedback bad';
+    updateRiddleStats(); return;
+  }
+  $('riddleFeedback').textContent = 'Correct! The enchanted page glows. ✨';
+  $('riddleFeedback').className = 'feedback good';
+  $('submitRiddleButton').disabled = true;
+  if (riddleIndex < riddles.length - 1) {
+    setTimeout(() => { riddleIndex++; renderRiddle(); }, 700);
+  } else {
+    stopRiddleTimer();
+    riddleScoreValue = Math.max(30, riddleScoreValue - Math.floor(riddleSeconds / 20) * 2);
+    $('finalScore').textContent = riddleScoreValue;
+    $('winScreen').querySelector('.eyebrow').textContent = 'CHAMBER 02 COMPLETE';
+    $('winScreen').querySelector('h2').innerHTML = 'Riddle <em>Master!</em>';
+    $('winScreen').querySelector('.intro').textContent = 'All three enchanted riddles are solved. The next chamber is now unlocked!';
+    $('nextButton').textContent = 'Return to Chambers →';
+    unlockedLevel = Math.max(unlockedLevel, 3);
+    showScreen('winScreen');
+  }
+  updateRiddleStats();
+}
+$('hintButton').addEventListener('click', revealRiddleHint);
+$('submitRiddleButton').addEventListener('click', submitRiddleAnswer);
+$('restartRiddleButton').addEventListener('click', startRiddleLevel);
